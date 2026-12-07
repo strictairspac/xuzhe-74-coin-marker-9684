@@ -8,8 +8,21 @@
 2. 币面量点
 3. 版式比对
 4. 编目交接
+5. 资料调片（旧拓本按版名调片与拆名索引）
 
 核心数据包括 教学样钱测点、版式参考图、编目复核凭证。
+
+### 资料调片与「上翘」名单
+
+「资料调片」页（`/materials`，别名 `/archive`）按旧拓本版名/旧签调出拓片，本别按甲本、乙本隔离：
+
+- 甲本「燕尾」已拆为「上翘」「平腰」：`JIA-YW-01` 已定版「上翘」，`JIA-YW-02` 已定版「平腰」，`JIA-YW-03` 只剩旧签「燕尾」。
+- 搜甲本「上翘」定下的调片名单为 **2 张**：定版片 `JIA-YW-01` 与旧签候选 `JIA-YW-03`（不能排除属上翘、可能漏校）；已定版「平腰」的 `JIA-YW-02` 明确不纳入，避免库员多取一张装错盒。每张均在页面与导出的 JSON/文本名单中注明入选依据。
+- 查甲本「燕尾」经保留的旧版索引仍找齐三张；乙本「燕尾」仍专指规范版名「深腹」（`YI-YW-01`），不与甲本拆名谱系混同。
+- 拆名中断时旧版索引快照原样保留；恢复后重建统一索引并按片号去重，每片只列一次（页面有索引自检与中断/恢复演示按钮）。
+- 晚到旧签记录可补出处、存档异说，但不能改掉已定版名；补录状态存入浏览器存储。
+
+名单口径与逐条依据见 `MATERIALS_LIST.md`；规则为纯函数，`npm run verify:archive` 可运行 33 条不变量自检。
 
 ## 浏览器计算
 
@@ -63,11 +76,13 @@ src/                         浏览器端应用
     controls.ts              「版式比对」的参数与对比方案
     analysis.ts              按币缘尺度和方向归一化定位图案并给出模板匹配分差
     templates.ts             三类合成版式参考坐标与旋转、归一化函数
+    rubbingArchive.ts        旧拓本甲/乙本版名谱系、调片名单、拆名索引与晚签规则
   pages/                     路由页面
     Overview.vue             「图录概览」的示例图与当前进度
     Records.vue              「币面量点」的维护、检索和分组筛选
     Workbench.vue            「版式比对」的参数调整、选样与复核结果
     Handoff.vue              「编目交接」的历史、签发与凭证下载
+    Materials.vue            「资料调片」按版名/旧签搜片、名单依据、拆名索引与旧签补录
   components/                跨页面的界面组件
     FieldInput.vue           按字段类型显示数值、文本或选项输入
     MetricsStrip.vue         显示关键指标及读数口径
@@ -77,11 +92,15 @@ src/                         浏览器端应用
     ResultPanel.vue          组织计算结论、指标、图表与逐项发现
     ScenarioPicker.vue       切换业务预设
     SectionHead.vue          统一页面标题与操作区
+    RubbingPlate.vue         按上翘/平腰/深腹/旧签四种纹样绘制调片缩略图
+    PlateDialog.vue          调片详情弹层：大图、版名链、入选依据与出处
   core/                      共享数据模型与本地工作流
     types.ts                 录入记录、计算结果、快照和身份类型
     workspace.ts             项目信息、路由路径、角色权限与数字显示
     state.ts                 协调记录更新、演算与交接签发
     storage.ts               站点隔离存储、样例装载与读写保护
+    archiveStorage.ts        旧拓本资料索引的站点存储与结构校验
+    archiveState.ts          资料名册、拆名中断/恢复与晚到旧签补录控制器
     validation.ts            字段范围、选项和输入转换规则
     records.ts               记录查找、分组与选样
     exports.ts               创建和下载交接 JSON
@@ -89,6 +108,10 @@ src/                         浏览器端应用
     base.css                 配色、字体、表单元素与通用样式
     layout.css               导航、页面栅格和响应式布局
     results.css              指标、分析图和复核结果的样式
+    materials.css            资料调片页、名单卡片、索引面板与弹层样式
+  scripts/
+    verify-archive.ts        资料名单与索引不变量自检（npm run verify:archive）
+MATERIALS_LIST.md            甲本「上翘」名单、入选依据与三条索引口径的决策记录
 brief.json                   场景信息、页面标题、主题色与演示流程
 index.html                   Vite 应用入口文档
 package.json                 运行脚本与锁定的直接依赖
